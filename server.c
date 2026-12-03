@@ -3,6 +3,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
+#include <string.h>
 
 #define PORT 5000
 
@@ -57,13 +58,35 @@ int server_listen(server_t* server){
     return 0;    
 }
 
-int server_accept(server_t * server, struct sockaddr *sock_addr, size_t* socklen_t){
+int server_accept(server_t * server){
     /*
         accepts new connections then prints 
         a greeting message to them
     */
 
+    int client_fd = accept(server -> listen_fd, NULL, NULL);
     
+    if(client_fd == -1){
+        perror("accept");
+
+        return 1;
+    }
+    char* message = (char *)malloc(sizeof(char) * 100);
+
+    if( message == NULL ){
+        perror("message var");
+        
+        return 1;
+    }
+
+    strcpy(message, "HELLO FROM THE OTHER SIIIIIIIIIDE\n");
+
+    send(client_fd, (char *)message, sizeof(char) * strlen(message), 0);
+
+    close(client_fd);
+    free(message);
+
+    return 0;
 }
 
 int main(){
